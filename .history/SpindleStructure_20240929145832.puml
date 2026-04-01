@@ -1,0 +1,21 @@
+@startuml SpindleStructure
+skinparam packageStyle rect
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+
+package "Application Layer" {
+    class Application {
+        +Run()
+    }
+    
+}
+
+package "Subsystems Layer" {
+    package "Core" {
+        class Log {
+            +Message(message : String)
+            +Warning(message : String)
+            +Error(message : String)
+        }
+
+@enduml

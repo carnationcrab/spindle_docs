@@ -1,0 +1,318 @@
+@startuml
+skinparam packageStyle rect
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+
+' Main Engine Layers according to Gregory's Game Engine Architecture
+package "Game Application Layer" {
+    class Game {
+        +initialize()
+        +start()
+        +shutdown()
+    }
+
+    class GameState {
+        +enter()
+        +update()
+        +exit()
+    }
+
+    Game --> GameState : Manages
+}
+
+package "Game Logic Layer" {
+    package "Entity-Component System (ECS)" {
+        class Entity {
+            +ID : int
+            +getComponent()
+            +addComponent()
+            +removeComponent()
+        }
+
+        class Component {
+            +owner : Entity
+            +update()
+        }
+
+        class PlayerControllerComponent {
+            +handleInput()
+        }
+
+        class AIComponent {
+            +updateAI()
+            +setTarget()
+        }
+
+        Entity --> Component : Contains
+        PlayerControllerComponent --> Component : Extends
+        AIComponent --> Component : Extends
+    }
+
+    package "AI Systems" {
+        class FSM {
+            +addState()
+            +changeState()
+            +update()
+        }
+
+        class Pathfinding {
+            +findPath()
+            +navigate()
+        }
+        FSM --> AIComponent : Controls AI
+        Pathfinding --> AIComponent : Provides Navigation
+    }
+    
+    GameState --> Entity : Manages Entities
+}
+
+package "World Representation Layer" {
+    package "Rendering" {
+        class RenderingSystem {
+            +render()
+            +loadShaders()
+        }
+
+        class Camera {
+            +position
+            +zoom
+            +rotation
+        }
+
+        class LightingSystem {
+            +addLightSource()
+            +renderShadows()
+        }
+
+        class ShaderSystem {
+            +compileShader()
+            +applyShader()
+        }
+
+        RenderingSystem --> Camera : Uses
+        RenderingSystem --> Entity : Renders
+        LightingSystem --> RenderingSystem : Adds Lighting
+        ShaderSystem --> RenderingSystem : Applies Shaders
+    }
+
+    package "Physics and Collision" {
+        class PhysicsSystem {
+            +applyForce()
+            +detectCollision()
+            +resolveCollision()
+            +applyGravity()
+        }
+
+        class CollisionSystem {
+            +checkCollisions()
+            +registerCollisionListener()
+        }
+
+        PhysicsSystem --> CollisionSystem : Uses for Detection
+        Entity --> PhysicsSystem : Has Physics
+    }
+
+    package "Animations and Particles" {
+        class AnimationSystem {
+            +startAnimation()
+            +stopAnimation()
+            +updateAnimation()
+        }
+
+        class ParticleSystem {
+            +emitParticle()
+            +updateParticles()
+            +renderParticles()
+        }
+
+        AnimationSystem --> RenderingSystem : Renders Animations
+        ParticleSystem --> RenderingSystem : Renders Particles
+    }
+
+    package "Tilemap" {
+        class TilemapSystem {
+            +loadTilemap()
+            +checkTileCollision()
+        }
+        TilemapSystem --> RenderingSystem : Manages Tilemap
+    }
+}
+
+package "Engine Subsystems Layer" {
+    package "Core Systems" {
+        class Logger {
+            +logInfo(message : String)
+            +logWarning(message : String)
+            +logError(message : String)
+            +logDebug(message : String)
+        }
+
+        class TimeManager {
+            +deltaTime : float
+            +getCurrentTime()
+        }
+
+        Logger ..> FileIO : Uses for File Logging
+    }
+
+    package "Resource Management" {
+        class ResourceManager {
+            +loadResource()
+            +getResource()
+            +unloadResource()
+        }
+
+        class SaveLoadSystem {
+            +saveGameState()
+            +loadGameState()
+        }
+
+        SaveLoadSystem --> ResourceManager : Accesses Resources
+        RenderingSystem --> ResourceManager : Uses Assets
+    }
+
+    package "Input & Audio" {
+        class InputSystem {
+            +registerKeyListener()
+            +registerMouseListener()
+            +getKeyState()
+        }
+
+        class AudioSystem {
+            +playSound()
+            +stopSound()
+            +adjustVolume()
+        }
+
+        InputSystem --> Game : Provides Input
+        AudioSystem --> Entity : Provides Sound Effects
+    }
+
+    package "Event Handling" {
+        class EventSystem {
+            +dispatchEvent()
+            +registerListener()
+            +removeListener()
+        }
+        EventSystem --> Game : Dispatches Events
+    }
+}
+
+package "Tool Layer" {
+    package "Editors" {
+        class LevelEditor {
+            +loadLevel()
+            +saveLevel()
+            +placeObject()
+        }
+
+        class AnimationEditor {
+            +createAnimation()
+            +editFrame()
+            +exportAnimation()
+        }
+
+        class ParticleEditor {
+            +createEmitter()
+            +editParticleBehavior()
+            +exportParticleEffect()
+        }
+
+        class ShaderEditor {
+            +createShader()
+            +editShaderParameters()
+            +previewShader()
+        }
+
+        LevelEditor --> Entity : Edits Entities
+        AnimationEditor --> AnimationSystem : Previews Animations
+        ParticleEditor --> ParticleSystem : Edits Particles
+        ShaderEditor --> ShaderSystem : Tests Shaders
+    }
+
+    package "Debugging" {
+        class Profiler {
+            +startProfiling()
+            +stopProfiling()
+            +reportPerformance()
+        }
+
+        class DebugOverlay {
+            +toggleOverlay()
+            +displayStats()
+        }
+
+        Profiler --> Logger : Logs Profiling Data
+        DebugOverlay --> RenderingSystem : Displays
+    }
+}
+
+package "Networking Layer" {
+    class NetworkManager {
+        +initializeConnection()
+        +sendData()
+        +receiveData()
+        +handleMultiplayer()
+    }
+
+    class MultiplayerLobby {
+        +createLobby()
+        +joinLobby()
+        +managePlayers()
+    }
+
+    class LagCompensation {
+        +calculateLag()
+        +interpolateMovement()
+    }
+
+    class VoiceChat {
+        +initializeVoice()
+        +transmitVoice()
+        +receiveVoice()
+    }
+
+    NetworkManager --> Game : Provides Networking
+    MultiplayerLobby --> NetworkManager : Manages Sessions
+    LagCompensation --> NetworkManager : Syncs Data
+    VoiceChat --> NetworkManager : Provides Voice Chat
+    NetworkManager --> Logger : Logs Network Events
+}
+
+package "Platform Layer" {
+    class WindowingSystem {
+        +createWindow()
+        +handleEvents()
+    }
+
+    class FileIO {
+        +readFile()
+        +writeFile()
+    }
+
+    class PlatformNetworkManager {
+        +initializePlatformNetwork()
+        +sendPlatformData()
+    }
+
+    class InputHandling {
+        +captureKeyboard()
+        +captureMouse()
+        +captureGamepad()
+    }
+
+    WindowingSystem --> InputHandling : Receives Events
+    FileIO --> SaveLoadSystem : Reads/Writes Data
+    PlatformNetworkManager --> NetworkManager : Provides Network Interface
+}
+
+' Highlight specific integrations and their dependencies
+Game --> RenderingSystem : Manages Rendering
+Game --> PhysicsSystem : Updates Physics
+Game --> InputSystem : Processes Input
+Game --> SaveLoadSystem : Manages Save/Load
+Game --> EventSystem : Handles Game Events
+RenderingSystem --> ResourceManager : Uses Assets
+Entity --> ResourceManager : Accesses Assets
+Logger --> FileIO : Logs to File
+@enduml
